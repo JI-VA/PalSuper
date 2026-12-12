@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#007AFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PalSuper" />
+  <title>PalSuper</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%23007AFF'/%3E%3Cpath fill='%23FFFFFF' d='M120 148h44l14 44h218l-28 112H184l-8 32h186v28H152l14-56-34-132h-12v-28zm76 236a26 26 0 1 0 0 52 26 26 0 0 0 0-52zm148 0a26 26 0 1 0 0 52 26 26 0 0 0 0-52z'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #007AFF;
+      --primary-text: #ffffff;
+      --danger: #dc2626;
+      --row-none: #ffffff;
+      --row-blue: rgba(0, 122, 255, 0.16);
+      --row-green: rgba(34, 197, 94, 0.18);
+      --row-yellow: rgba(234, 179, 8, 0.24);
+      --row-red: rgba(239, 68, 68, 0.18);
+      --row-purple: rgba(168, 85, 247, 0.18);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-text: #ffffff;
+      --danger: #ef4444;
+      --row-none: #1e293b;
+      --row-blue: rgba(59, 130, 246, 0.24);
+      --row-green: rgba(34, 197, 94, 0.22);
+      --row-yellow: rgba(234, 179, 8, 0.24);
+      --row-red: rgba(239, 68, 68, 0.24);
+      --row-purple: rgba(168, 85, 247, 0.24);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #007AFF;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .top-menu {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .icon-btn.active-mode {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    .sort-dropdown {
+      position: absolute;
+      top: 44px;
+      right: 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      padding: 6px;
+      min-width: 230px;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sort-dropdown.open { display: flex; }
+
+    .sort-option {
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sort-option:hover, .sort-option.selected {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .search-bar {
+      padding: 10px 14px 0;
+      display: none;
+    }
+
+    .search-bar.open { display: block; }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .delete-bar {
+      margin: 10px 14px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .delete-bar.open { display: flex; }
+
+    .delete-selected-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      padding: 12px 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Fila horizontal de 4 campos */
+    .item-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 58px 74px auto;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--row-none);
+    }
+
+    .item-row.color-azul { background: var(--row-blue); }
+    .item-row.color-verde { background: var(--row-green); }
+    .item-row.color-amarillo { background: var(--row-yellow); }
+    .item-row.color-rojo { background: var(--row-red); }
+    .item-row.color-morado { background: var(--row-purple); }
+
+    .circle-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .circle-check.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .row-input {
+      width: 100%;
+      min-width: 0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .price-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .price-wrap span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      z-index: 25;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 28px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .action-list-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .save-modal-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      z-index: 80;
+      display: none;
+      white-space: nowrap;
+    }
+
+    .toast.show { display: block; }
+
+    /* Estilos de impresión para Guardar en PDF */
+    #printArea { display: none; }
+
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea {
+        display: block !important;
+        padding: 24px;
+        color: #000;
+        background: #fff;
+        font-family: Arial, sans-serif;
+      }
+      #printArea h1 { margin-top: 0; color: #007AFF; }
+      #printArea table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      #printArea th, #printArea td { border-bottom: 1px solid #ccc; padding: 8px; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 512 512" fill="currentColor">
+          <path d="M120 148h44l14 44h218l-28 112H184l-8 32h186v28H152l14-56-34-132h-12v-28zm76 236a26 26 0 1 0 0 52 26 26 0 0 0 0-52zm148 0a26 26 0 1 0 0 52 26 26 0 0 0 0-52z"/>
+        </svg>
+      </div>
+      <span>PalSuper</span>
+    </div>
+
+    <!-- Menú superior con 4 botones -->
+    <div class="top-menu">
+      <button id="btnSearch" class="icon-btn" title="Buscar" aria-label="Buscar">🔍</button>
+      <button id="btnSort" class="icon-btn" title="Ordenar" aria-label="Ordenar">⇅</button>
+      <button id="btnDeleteMode" class="icon-btn" title="Eliminar línea" aria-label="Eliminar línea">🗑️</button>
+      <button id="btnSettings" class="icon-btn" title="Ajustes" aria-label="Ajustes">⚙️</button>
+
+      <div id="sortDropdown" class="sort-dropdown" role="menu">
+        <button class="sort-option" data-sort="activeFirst">1º Estado: Activos primero</button>
+        <button class="sort-option" data-sort="inactiveFirst">1º Estado: Desactivados primero</button>
+        <button class="sort-option" data-sort="alphaAsc">2º Alfabético: A → Z</button>
+        <button class="sort-option" data-sort="alphaDesc">2º Alfabético: Z → A</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="searchBar" class="search-bar">
+    <input id="searchInput" class="search-input" type="search" placeholder="Buscar artículo en la lista..." />
+  </div>
+
+  <div id="deleteBar" class="delete-bar">
+    <span id="deleteCountText">0 seleccionadas</span>
+    <button id="btnConfirmDelete" class="delete-selected-btn">Eliminar seleccionadas</button>
+  </div>
+
+  <main id="itemsList"></main>
+
+  <div class="bottom-bar">
+    <button id="btnAddItem" class="add-btn">+ Nueva entrada</button>
+  </div>
+
+  <!-- Modal Ajustes -->
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Ajustes de PalSuper</h2>
+        <button class="close-btn" id="closeSettings">Cerrar</button>
+      </div>
+
+      <button class="action-list-btn" id="btnWhatsApp">💬 Enviar por WhatsApp listado activo</button>
+      <button class="action-list-btn" id="btnCopy">📋 Copiar listado activo al portapapeles</button>
+      <button class="action-list-btn" id="btnPdf">📄 Guardar en PDF listado activo</button>
+
+      <div class="setting-row">
+        <span>Efectos de sonido</span>
+        <input type="checkbox" id="toggleSound" />
+      </div>
+
+      <div class="setting-row">
+        <span>Modo oscuro</span>
+        <input type="checkbox" id="toggleDark" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar / Color / Eliminar -->
+  <div id="editModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Modificar entrada</h2>
+        <button class="close-btn" id="closeEdit">Cerrar</button>
+      </div>
+
+      <div class="form-group">
+        <label for="editName">Artículo</label>
+        <input id="editName" type="text" />
+      </div>
+
+      <div class="form-group">
+        <label for="editQty">Cantidad</label>
+        <input id="editQty" type="text" inputmode="decimal" />
+      </div>
+
+      <div class="form-group">
+        <label for="editPrice">Precio (€)</label>
+        <input id="editPrice" type="number" step="0.01" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="editColor">Color de fila</label>
+        <select id="editColor">
+          <option value="ninguno">Sin color</option>
+          <option value="azul">Azul</option>
+          <option value="verde">Verde</option>
+          <option value="amarillo">Amarillo</option>
+          <option value="rojo">Rojo</option>
+          <option value="morado">Morado</option>
+        </select>
+      </div>
+
+      <div class="setting-row" style="border-bottom:none; margin-bottom:10px;">
+        <span>Marcar como pendiente de comprar (activo)</span>
+        <input type="checkbox" id="editActive" />
+      </div>
+
+      <button class="save-modal-btn" id="saveEditBtn">Guardar cambios</button>
+      <button class="action-list-btn" id="deleteSingleFromModal" style="margin-top:8px; color:var(--danger); border-color:var(--danger); text-align:center;">
+        Eliminar esta entrada
+      </button>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'palsuper_pwa_items_v1';
+    const SETTINGS_KEY = 'palsuper_pwa_settings_v1';
+
+    let state = {
+      items: [],
+      searchText: '',
+      searchOpen: false,
+      sortMode: 'activeFirst',
+      deleteMode: false,
+      selectedForDelete: new Set(),
+      editingId: null,
+      settings: {
+        sound: true,
+        dark: false
+      }
+    };
+
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.06) {
+      if (!state.settings.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function loadData() {
+      try {
+        const rawItems = localStorage.getItem(STORAGE_KEY);
+        if (rawItems) {
+          const parsed = JSON.parse(rawItems);
+          if (Array.isArray(parsed)) state.items = parsed;
+        }
+        const rawSettings = localStorage.getItem(SETTINGS_KEY);
+        if (rawSettings) {
+          state.settings = { ...state.settings, ...JSON.parse(rawSettings) };
+        }
+      } catch (_) {}
+      applyTheme();
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('dark', Boolean(state.settings.dark));
+      document.getElementById('toggleDark').checked = Boolean(state.settings.dark);
+      document.getElementById('toggleSound').checked = Boolean(state.settings.sound);
+    }
+
+    function getFilteredAndSortedItems() {
+      const q = state.searchText.trim().toLowerCase();
+      const filtered = q
+        ? state.items.filter((it) => (it.name || '').toLowerCase().includes(q))
+        : [...state.items];
+
+      filtered.sort((a, b) => {
+        if (state.sortMode === 'activeFirst') {
+          if (Boolean(a.active) !== Boolean(b.active)) return a.active ? -1 : 1;
+          return (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' });
+        }
+        if (state.sortMode === 'inactiveFirst') {
+          if (Boolean(a.active) !== Boolean(b.active)) return a.active ? 1 : -1;
+          return (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' });
+        }
+        if (state.sortMode === 'alphaAsc') {
+          return (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' });
+        }
+        if (state.sortMode === 'alphaDesc') {
+          return (b.name || '').localeCompare(a.name || '', 'es', { sensitivity: 'base' });
+        }
+        return 0;
+      });
+
+      return filtered;
+    }
+
+    function render() {
+      const listEl = document.getElementById('itemsList');
+      const visibleItems = getFilteredAndSortedItems();
+      listEl.innerHTML = '';
+
+      document.getElementById('searchBar').classList.toggle('open', state.searchOpen);
+      document.getElementById('btnDeleteMode').classList.toggle('active-mode', state.deleteMode);
+      document.getElementById('deleteBar').classList.toggle('open', state.deleteMode);
+      document.getElementById('deleteCountText').textContent = `${state.selectedForDelete.size} seleccionada(s)`;
+
+      document.querySelectorAll('.sort-option').forEach((btn) => {
+        btn.classList.toggle('selected', btn.dataset.sort === state.sortMode);
+      });
+
+      visibleItems.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = `item-row color-${item.color || 'ninguno'}`;
+
+        // Selector de borrado múltiple si está activo el botón eliminar línea
+        if (state.deleteMode) {
+          const delCheck = document.createElement('input');
+          delCheck.type = 'checkbox';
+          delCheck.checked = state.selectedForDelete.has(item.id);
+          delCheck.addEventListener('change', () => {
+            if (delCheck.checked) state.selectedForDelete.add(item.id);
+            else state.selectedForDelete.delete(item.id);
+            document.getElementById('deleteCountText').textContent = `${state.selectedForDelete.size} seleccionada(s)`;
+          });
+          row.appendChild(delCheck);
+        }
+
+        // 1. Botón de verificación circular (no desaparece al desactivar)
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = `circle-check ${item.active ? 'checked' : ''}`;
+        checkBtn.setAttribute('aria-label', item.active ? 'Desactivar artículo' : 'Activar artículo');
+        checkBtn.innerHTML = item.active ? '✓' : '';
+        checkBtn.addEventListener('click', () => {
+          item.active = !item.active;
+          playTone(item.active ? 640 : 420, 0.06);
+          saveItems();
+          render();
+        });
+        row.appendChild(checkBtn);
+
+        // 2. Campo editable de texto que describe el artículo
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'row-input';
+        nameInput.placeholder = 'Artículo';
+        nameInput.value = item.name || '';
+        nameInput.addEventListener('input', (e) => {
+          item.name = e.target.value;
+          saveItems();
+        });
+        row.appendChild(nameInput);
+
+        // 3. Campo editable para cantidad
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'text';
+        qtyInput.inputMode = 'decimal';
+        qtyInput.className = 'row-input';
+        qtyInput.placeholder = 'Cant.';
+        qtyInput.value = item.qty ?? '1';
+        qtyInput.addEventListener('input', (e) => {
+          item.qty = e.target.value;
+          saveItems();
+        });
+        row.appendChild(qtyInput);
+
+        // 4. Campo de precio en €
+        const priceWrap = document.createElement('div');
+        priceWrap.className = 'price-wrap';
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.step = '0.01';
+        priceInput.min = '0';
+        priceInput.className = 'row-input';
+        priceInput.placeholder = '0,00';
+        priceInput.value = item.price ? String(item.price) : '';
+        priceInput.addEventListener('input', (e) => {
+          const val = parseFloat(String(e.target.value).replace(',', '.'));
+          item.price = Number.isNaN(val) ? 0 : val;
+          saveItems();
+        });
+        const euroSpan = document.createElement('span');
+        euroSpan.textContent = '€';
+        priceWrap.appendChild(priceInput);
+        priceWrap.appendChild(euroSpan);
+        row.appendChild(priceWrap);
+
+        // Acciones rápidas: modificar / color / borrar fila
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'mini-btn';
+        editBtn.title = 'Modificar y cambiar color';
+        editBtn.textContent = '🎨';
+        editBtn.addEventListener('click', () => {
+          playTone(520, 0.05);
+          openEditModal(item.id);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn';
+        delBtn.title = 'Eliminar fila';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          playTone(360, 0.06);
+          state.items = state.items.filter((x) => x.id !== item.id);
+          state.selectedForDelete.delete(item.id);
+          saveItems();
+          render();
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function addNewItem() {
+      playTone(580, 0.06);
+      const newItem = {
+        id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        active: true,
+        name: '',
+        qty: '1',
+        price: 0,
+        color: 'ninguno'
+      };
+      state.items.push(newItem);
+      saveItems();
+      render();
+    }
+
+    function openEditModal(id) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      state.editingId = id;
+      document.getElementById('editName').value = item.name || '';
+      document.getElementById('editQty').value = item.qty ?? '1';
+      document.getElementById('editPrice').value = item.price || '';
+      document.getElementById('editColor').value = item.color || 'ninguno';
+      document.getElementById('editActive').checked = Boolean(item.active);
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      state.editingId = null;
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function formatActiveListText() {
+      const activeItems = state.items.filter((it) => Boolean(it.active));
+      if (!activeItems.length) return 'PalSuper: No hay artículos activos en la lista.';
+      let total = 0;
+      const lines = ['🛒 *PalSuper — Listado Activo*', ''];
+      activeItems.forEach((it) => {
+        const name = (it.name || 'Artículo').trim();
+        const qty = (it.qty || '1').trim();
+        const price = Number(it.price || 0);
+        total += price;
+        lines.append(`• [${qty}] ${name} — ${price.toFixed(2)} €`);
+      });
+      lines.push('', `*Total: ${total.toFixed(2)} €*`);
+      return lines.join('\n');
+    }
+
+    function exportToPdf() {
+      const activeItems = state.items.filter((it) => Boolean(it.active));
+      let total = 0;
+      const rowsHtml = activeItems.map((it) => {
+        const price = Number(it.price || 0);
+        total += price;
+        return `<tr><td>${escapeHtml(it.name || 'Artículo')}</td><td>${escapeHtml(String(it.qty || '1'))}</td><td>${price.toFixed(2)} €</td></tr>`;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <h1>PalSuper — Listado Activo</h1>
+        <table>
+          <thead><tr><th>Artículo</th><th>Cantidad</th><th>Precio (€)</th></tr></thead>
+          <tbody>${rowsHtml || '<tr><td colspan="3">Sin artículos activos</td></tr>'}</tbody>
+        </table>
+        <p style="margin-top:14px;font-weight:bold;">Total: ${total.toFixed(2)} €</p>
+      `;
+      window.print();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Eventos menú superior
+    document.getElementById('btnSearch').addEventListener('click', () => {
+      playTone(500, 0.05);
+      state.searchOpen = !state.searchOpen;
+      if (!state.searchOpen) {
+        state.searchText = '';
+        document.getElementById('searchInput').value = '';
+      }
+      render();
+      if (state.searchOpen) document.getElementById('searchInput').focus();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchText = e.target.value;
+      render();
+    });
+
+    document.getElementById('btnSort').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playTone(500, 0.05);
+      document.getElementById('sortDropdown').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.sort-option').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        playTone(560, 0.05);
+        state.sortMode = opt.dataset.sort;
+        document.getElementById('sortDropdown').classList.remove('open');
+        render();
+      });
+    });
+
+    document.addEventListener('click', () => {
+      document.getElementById('sortDropdown').classList.remove('open');
+    });
+
+    document.getElementById('btnDeleteMode').addEventListener('click', () => {
+      playTone(460, 0.05);
+      state.deleteMode = !state.deleteMode;
+      state.selectedForDelete.clear();
+      render();
+    });
+
+    document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+      if (!state.selectedForDelete.size) return;
+      playTone(340, 0.07);
+      state.items = state.items.filter((it) => !state.selectedForDelete.has(it.id));
+      state.selectedForDelete.clear();
+      state.deleteMode = false;
+      saveItems();
+      render();
+      showToast('Entradas eliminadas');
+    });
+
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      playTone(520, 0.05);
+      document.getElementById('settingsModal').classList.add('open');
+    });
+
+    document.getElementById('closeSettings').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.remove('open');
+    });
+
+    document.getElementById('btnWhatsApp').addEventListener('click', () => {
+      const text = encodeURIComponent(formatActiveListText());
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      const text = formatActiveListText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Listado activo copiado');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Listado activo copiado');
+      }
+    });
+
+    document.getElementById('btnPdf').addEventListener('click', () => {
+      exportToPdf();
+    });
+
+    document.getElementById('toggleSound').addEventListener('change', (e) => {
+      state.settings.sound = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById('toggleDark').addEventListener('change', (e) => {
+      state.settings.dark = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById('closeEdit').addEventListener('click', closeEditModal);
+
+    document.getElementById('saveEditBtn').addEventListener('click', () => {
+      const item = state.items.find((x) => x.id === state.editingId);
+      if (!item) return;
+      item.name = document.getElementById('editName').value;
+      item.qty = document.getElementById('editQty').value || '1';
+      const parsedPrice = parseFloat(String(document.getElementById('editPrice').value).replace(',', '.'));
+      item.price = Number.isNaN(parsedPrice) ? 0 : parsedPrice;
+      item.color = document.getElementById('editColor').value;
+      item.active = document.getElementById('editActive').checked;
+      playTone(620, 0.06);
+      saveItems();
+      closeEditModal();
+      render();
+    });
+
+    document.getElementById('deleteSingleFromModal').addEventListener('click', () => {
+      if (!state.editingId) return;
+      state.items = state.items.filter((x) => x.id !== state.editingId);
+      state.selectedForDelete.delete(state.editingId);
+      saveItems();
+      closeEditModal();
+      render();
+      showToast('Entrada eliminada');
+    });
+
+    document.getElementById('btnAddItem').addEventListener('click', addNewItem);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    loadData();
+    render();
+  </script>
+</body>
+</html>
